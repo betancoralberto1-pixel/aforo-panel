@@ -348,8 +348,10 @@ function conectar(cred) {
   cliente.on("offline", () => setChip(false, "Sin conexión · modo local"));
   cliente.on("error", err => {
     // Código 4/5 o "Not authorized": usuario o contraseña incorrectos
-    if (/auth|Bad User Name|code 4|code 5|134|135/i.test(String(err && (err.message || err.code)))) { borrarCred(); pedirLogin("Usuario o contraseña incorrectos."); }
-    else setChip(false, "Error de conexión");
+    const m = String(err && (err.message || err.code) || "");
+    console.warn("MQTT:", err);
+    if (/auth|bad user|password|code 4\b|code 5\b|134|135/i.test(m)) { borrarCred(); pedirLogin("Usuario o contraseña incorrectos."); }
+    else setChip(false, "Error: " + m.slice(0, 60));
   });
   cliente.on("message", (topic, payload, packet) => {
     let d; try { d = JSON.parse(payload.toString()); } catch { return; }
